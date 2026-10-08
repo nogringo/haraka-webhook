@@ -2,7 +2,7 @@
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { localPart, resolveWebhookUrl } = require('../lib/routing')
+const { isRoleRouted, localPart, resolveWebhookUrl } = require('../lib/routing')
 
 const cfg = {
   webhookUrl: 'https://example.com/hook',
@@ -24,6 +24,12 @@ test('localPart handles addresses without "@" and with multiple "@"', () => {
 
 test('localPart does not strip "+tag"', () => {
   assert.equal(localPart('abuse+foo@x.com'), 'abuse+foo')
+})
+
+test('isRoleRouted requires both a role webhook and a role recipient', () => {
+  assert.equal(isRoleRouted(cfg, ['alice@x.com', 'abuse@x.com']), true)
+  assert.equal(isRoleRouted(cfg, ['alice@x.com']), false)
+  assert.equal(isRoleRouted({ ...cfg, roleWebhookUrl: '' }, ['abuse@x.com']), false)
 })
 
 test('resolveWebhookUrl returns main URL when role webhook is not configured', () => {

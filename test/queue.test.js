@@ -22,12 +22,12 @@ async function tempCfg(extra = {}) {
   return cfg
 }
 
-function connection(uuid) {
+function connection(uuid, rcpts = ['user@example.com']) {
   return {
     transaction: {
       uuid,
       mail_from: { address: () => 'sender@example.com' },
-      rcpt_to: [{ address: () => 'user@example.com' }],
+      rcpt_to: rcpts.map((rcpt) => ({ address: () => rcpt })),
       header_lines: ['From: Sender <sender@example.com>\r\n', 'Subject: Hello\r\n'],
       message_stream: Readable.from(['From: Sender <sender@example.com>\r\nSubject: Hello\r\n\r\nBody\r\n']),
     },
@@ -66,6 +66,32 @@ test('queueMessage keeps existing behavior when decision API is disabled', async
 
   assert.equal(result.status, 'queued')
   assert.deepEqual(await pendingEntries(cfg), [result.id])
+})
+
+test('queueMessage skips the decision API for role-routed messages', async () => {
+  const cfg = await tempCfg({ WEBHOOK_ROLE_URL: 'https://example.com/role-hook' })
+  const result = await queueMessage(cfg, connection('role', ['alice@example.com', 'ABUSE@example.com']), {
+    fetch: async () => {
+      throw new Error('fetch should not be called')
+    },
+  })
+
+  assert.equal(result.status, 'queued')
+  assert.deepEqual(await pendingEntries(cfg), [result.id])
+})
+
+test('queueMessage still asks the decision API for role mail when no role webhook is set', async () => {
+  const cfg = await tempCfg()
+  const result = await queueMessage(cfg, connection('role-main', ['abuse@example.com']), {
+    fetch: async () => ({
+      status: 200,
+      ok: true,
+      json: async () => ({ decision: 'deny', reason: 'unknown_recipient' }),
+    }),
+  })
+
+  assert.equal(result.status, 'denied')
+  assert.deepEqual(await pendingEntries(cfg), [])
 })
 
 test('queueMessage discards denied messages and returns permanent rejection', async () => {

@@ -109,6 +109,10 @@ When `WEBHOOK_DECISION_URL` is set, each message is checked before it is accepte
 into the spool. The decision API can return `allow`, `deny`, or `silent_deny`.
 Failures are treated as temporary SMTP failures so the sender can retry later.
 
+Messages routed to the role webhook (see [Role Address Routing](#role-address-routing))
+skip the decision API and are always accepted, so `abuse@`, `postmaster@` and the
+other role addresses stay reachable. The role webhook does its own filtering.
+
 `WEBHOOK_DECISION_PAYLOAD_MODE` controls how much message data is sent to that
 API: `minimal`, `summary`, or `full`. See [DecisionProtocol.md](docs/DecisionProtocol.md).
 When `WEBHOOK_DECISION_TOKEN` is set, the decision request includes

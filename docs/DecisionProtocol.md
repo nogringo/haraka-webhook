@@ -22,6 +22,10 @@ WEBHOOK_DECISION_PAYLOAD_MODE=minimal
 When `WEBHOOK_DECISION_URL` is not set, all messages follow the existing spool
 and webhook delivery flow.
 
+The decision API is not called for messages routed to `WEBHOOK_ROLE_URL` (at
+least one role recipient and a role webhook configured). Those are always
+accepted. When `WEBHOOK_ROLE_URL` is unset, role mail is checked like any other.
+
 ## Request
 
 The receiver sends `POST application/json`:
