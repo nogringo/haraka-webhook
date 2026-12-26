@@ -1,5 +1,8 @@
 # Haraka Webhook Receiver
 
+> [!IMPORTANT]
+> This project is no longer maintained. It is replaced by [nostr-mail-server](https://github.com/nogringo/nostr-mail-server), a single server that receives and sends email for your domains over Nostr. To run your own, follow the [self-hosting guide](https://nostrmail.org/self-host/).
+
 Reusable inbound SMTP receiver powered by Haraka. It accepts mail, stores each
 message in a durable local spool, then POSTs a Mailgun-like `/mime` payload to a
 configurable webhook.
